@@ -71,7 +71,7 @@ flowchart LR
 ## Project Structure
 
 ```
-Othello-IPC
+othello-ipc
 │
 ├── include/
 │   ├── client.h
@@ -117,8 +117,8 @@ Othello-IPC
 Clone the repository
 
 ```bash
-git clone <repository-url>
-cd Othello-IPC
+git clone https://github.com/SrihithKurelli/othello-ipc.git
+cd othello-ipc
 ```
 
 Build the project
