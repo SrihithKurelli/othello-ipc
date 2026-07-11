@@ -1,8 +1,8 @@
 # Othello Game using POSIX Shared Memory IPC
 
-A two-process implementation of the classic **Othello (Reversi)** board game developed in **Modern C++** using **POSIX Shared Memory**, **POSIX Named Semaphores**, and **SDL2**.
+A two-process implementation of the classic **Othello (Reversi)** board game developed in **Modern C++17** using **POSIX Shared Memory**, **POSIX Named Semaphores**, and **SDL2**.
 
-The project demonstrates operating systems concepts such as **inter-process communication (IPC)**, **process synchronization**, **shared memory management**, **binary persistence**, and **RAII-based resource management** while providing an interactive graphical user interface.
+The project demonstrates several operating systems concepts including **Inter-Process Communication (IPC)**, **process synchronization**, **shared memory management**, **binary persistence**, and **RAII-based resource management** while providing an interactive graphical user interface.
 
 ---
 
@@ -11,11 +11,11 @@ The project demonstrates operating systems concepts such as **inter-process comm
 - Two independent processes (Server and Client)
 - POSIX Shared Memory (`shm_open`, `mmap`)
 - POSIX Named Semaphores for synchronization
-- SDL2 graphical interface
+- SDL2 graphical user interface
 - Mouse-based gameplay
-- Valid move highlighting
-- Undo / Redo support
-- Restart game functionality
+- Legal move highlighting
+- Undo / Redo functionality
+- Restart game support
 - Binary game persistence
 - Automatic game recovery after server restart
 - Modern C++17 implementation
@@ -34,10 +34,10 @@ flowchart LR
     Renderer["Renderer<br/>SDL2 + SDL_ttf"]
     Input["Mouse Input"]
     Engine["Game Engine"]
-    Persist["Persistence<br/>game.bin"]
+    Persist["Persistence<br/>Binary Save File"]
 
     SHM["POSIX Shared Memory<br/>GameState"]
-    SEM["Named Semaphores<br/>Mutex + Synchronization"]
+    SEM["Named Semaphores<br/>Synchronization"]
 
     Input --> Client
     Client --> Renderer
@@ -56,8 +56,8 @@ flowchart LR
 
 ## Technologies Used
 
-| Category | Technologies |
-|----------|--------------|
+| Category | Technology |
+|-----------|------------|
 | Language | C++17 |
 | GUI | SDL2, SDL2_ttf |
 | IPC | POSIX Shared Memory |
@@ -71,11 +71,7 @@ flowchart LR
 ## Project Structure
 
 ```
-<<<<<<< HEAD
-othello-ipc
-=======
 othello-ipc/
->>>>>>> c6a0a2b (Remove accidental file)
 │
 ├── include/
 │   ├── client.h
@@ -104,10 +100,16 @@ othello-ipc/
 │
 ├── resources/
 │   └── fonts/
+│       └── DejaVuSans.ttf
 │
 ├── saves/
 │
 ├── screenshots/
+│   ├── initial_board.png
+│   ├── mid_game.png
+│   ├── undo_before.png
+│   ├── undo_after.png
+│   └── game_over.png
 │
 ├── Makefile
 ├── README.md
@@ -118,20 +120,20 @@ othello-ipc/
 
 ## Building
 
-Clone the repository
+Clone the repository.
 
 ```bash
 git clone https://github.com/SrihithKurelli/othello-ipc.git
 cd othello-ipc
 ```
 
-Build the project
+Compile the project.
 
 ```bash
 make
 ```
 
-This generates two executables:
+The build generates the following executables:
 
 ```
 server
@@ -142,19 +144,19 @@ client
 
 ## Running
 
-Start the server
+Start the server.
 
 ```bash
 ./server
 ```
 
-Open another terminal and launch the client
+Open another terminal and launch the client.
 
 ```bash
 ./client
 ```
 
-The server manages the game logic while the client provides the graphical interface.
+The server maintains the game state while the client provides the graphical interface.
 
 ---
 
@@ -162,7 +164,7 @@ The server manages the game logic while the client provides the graphical interf
 
 ### Initial Board
 
-The game starts with the standard Othello opening position. Green dots indicate all valid moves for the current player.
+The game starts with the standard Othello opening position. Green indicators represent all legal moves available to the current player.
 
 ![Initial Board](screenshots/initial_board.png)
 
@@ -170,65 +172,75 @@ The game starts with the standard Othello opening position. Green dots indicate 
 
 ### Mid Game
 
-A sample mid-game position showing the graphical interface, live score updates, current player information, and valid move highlighting.
+A mid-game position demonstrating the graphical interface, live score updates, current turn display, and valid move highlighting.
 
 ![Mid Game](screenshots/mid_game.png)
 
 ---
 
-### Undo and Redo
+### Undo / Redo
 
-The game maintains complete move history, allowing players to undo and redo moves while correctly restoring flipped discs, scores, and the active player.
+The game maintains complete move history, allowing previously played moves to be undone and reapplied while restoring the board, scores, and current player correctly.
 
-| Before | After |
-|--------|-------|
+| Before Undo | After Redo |
+|--------------|------------|
 | ![](screenshots/undo_before.png) | ![](screenshots/undo_after.png) |
 
 ---
 
 ### Game Over
 
-The interface displays the final board configuration, winner, and game statistics once no legal moves remain.
+Once neither player has a legal move remaining, the game displays the final scores and announces the winner.
 
 ![Game Over](screenshots/game_over.png)
 
 ---
 
-## Design Overview
+# Implementation Overview
 
-The project follows a client-server architecture.
+The project follows a **client-server architecture** in which the game logic and graphical interface execute as two independent Linux processes communicating through POSIX IPC.
 
-### Server
+## Server Responsibilities
 
-The server is responsible for:
+The server process is responsible for:
 
-- Maintaining the game state
+- Initializing the game
 - Validating moves
-- Flipping pieces
-- Updating scores
-- Managing undo and redo history
-- Saving game progress
-- Synchronizing access to shared memory
+- Applying game rules
+- Flipping captured discs
+- Updating player scores
+- Maintaining undo and redo history
+- Saving the current game state
+- Synchronizing shared memory access
 
-### Client
+## Client Responsibilities
 
-The client is responsible for:
+The client process is responsible for:
 
-- Rendering the board
-- Displaying scores and game information
+- Rendering the graphical board using SDL2
+- Displaying game information
+- Highlighting valid moves
 - Handling mouse input
-- Highlighting legal moves
-- Sending commands to the server
+- Sending player commands to the server
+- Refreshing the interface after every move
 
 ---
 
-## Inter-Process Communication
+# Inter-Process Communication
 
-Communication between the server and client is implemented using POSIX IPC.
+The server and client communicate entirely through POSIX IPC mechanisms.
 
-### Shared Memory
+## Shared Memory
 
-A shared `GameState` structure stores:
+The complete game state is stored inside a shared `GameState` structure created using
+
+- `shm_open()`
+- `ftruncate()`
+- `mmap()`
+
+Both processes map the same shared memory region, enabling fast communication without copying data between processes.
+
+The shared state stores:
 
 - Board configuration
 - Current player
@@ -237,57 +249,62 @@ A shared `GameState` structure stores:
 - Pending commands
 - Game status
 
-Both processes access the same memory region using `shm_open()` and `mmap()`.
+---
 
-### Synchronization
+## Synchronization
 
-Named semaphores provide synchronization between the two processes.
+Concurrent access to shared memory is synchronized using POSIX Named Semaphores.
 
-They ensure:
+The project uses semaphores to provide:
 
-- Mutual exclusion while modifying shared memory
-- Safe communication between the client and server
-- Correct ordering of commands and responses
+- Mutual exclusion while updating shared memory
+- Safe communication between client and server
+- Correct ordering of commands
+- Race-condition prevention
+
+RAII wrappers automatically acquire and release synchronization primitives to ensure exception-safe resource management.
 
 ---
 
-## Persistence
+# Persistence
 
-The complete `GameState` is periodically written to a binary file.
+Every successful move updates a binary save file containing the complete game state.
 
-This allows:
+This enables:
 
 - Automatic recovery after restarting the server
-- Restoration of the board state
-- Preservation of move history
-- Recovery of scores and current turn
+- Restoration of the current board
+- Recovery of move history
+- Preservation of scores
+- Preservation of the active player's turn
 
 ---
 
-## Modern C++ Features
+# Modern C++ Features
 
-The project makes use of modern C++ techniques, including:
+The project makes use of several Modern C++17 features, including:
 
-- RAII wrappers for shared memory and semaphores
-- `enum class`
+- RAII wrappers
 - `constexpr`
+- `enum class`
 - Exception-based error handling
-- Smart resource management
 - Strong type safety
+- Standard layout POD shared-memory structures
+- Automatic resource cleanup
 
 ---
 
-## Future Improvements
+# Future Improvements
 
-Possible extensions include:
+Potential extensions include:
 
-- Multiplayer support over sockets
 - AI opponent using Minimax with Alpha-Beta pruning
+- Online multiplayer using sockets
 - Animated piece flipping
 - Move timer
-- Configurable board sizes
 - Save slots
-- Spectator mode
 - Replay mode
+- Spectator mode
+- Configurable board sizes
 
 ---
