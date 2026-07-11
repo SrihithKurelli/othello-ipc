@@ -1,6 +1,7 @@
 # Executables
 server
 client
+othello
 
 # Object and dependency files
 *.o
