@@ -71,7 +71,11 @@ flowchart LR
 ## Project Structure
 
 ```
+<<<<<<< HEAD
 othello-ipc
+=======
+othello-ipc/
+>>>>>>> c6a0a2b (Remove accidental file)
 │
 ├── include/
 │   ├── client.h
