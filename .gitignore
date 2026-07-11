@@ -1,0 +1,17 @@
+# Executables
+server
+client
+
+# Object and dependency files
+*.o
+*.d
+
+# Save files
+saves/game.bin
+
+# IDE files
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
